@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>زرگر شریف | محاسبه‌گر قیمت فروش طلا</title>
+  <!-- Font Awesome 6 (icons) & Google Fonts (modern typography) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(ellipse at 30% 10%, #141c2f 0%, #0a0f1c 100%);
+      font-family: 'Inter', 'Segoe UI', Tahoma, system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+    }
+
+    /* ambient glowing orbs */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -20%;
+      left: -10%;
+      width: 70%;
+      height: 70%;
+      background: radial-gradient(circle, rgba(245, 185, 66, 0.12), transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      bottom: -15%;
+      right: -5%;
+      width: 65%;
+      height: 65%;
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.1), transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      width: min(1100px, 100%);
+      position: relative;
+      z-index: 2;
+      animation: fadeSlideUp 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* hero section */
+    .hero {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #FFE6B0, #F5B942, #F97316);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      margin-bottom: 0.5rem;
+    }
+
+    .hero p {
+      color: #b9c7dd;
+      font-size: 1rem;
+      font-weight: 400;
+      border-bottom: 1px dashed rgba(245, 185, 66, 0.4);
+      display: inline-block;
+      padding-bottom: 0.25rem;
+      backdrop-filter: blur(2px);
+    }
+
+    /* main card */
+    .card {
+      background: rgba(12, 20, 35, 0.65);
+      backdrop-filter: blur(16px);
+      border-radius: 2.5rem;
+      border: 1px solid rgba(245, 185, 66, 0.25);
+      box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(245, 185, 66, 0.1) inset;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 35px 55px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(245, 185, 66, 0.3) inset;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+    }
+
+    /* result panel (right side visually in RTL) */
+    .result-panel {
+      background: linear-gradient(145deg, rgba(0, 0, 0, 0.35), rgba(20, 30, 45, 0.55));
+      border-left: 1px solid rgba(245, 185, 66, 0.2);
+      padding: 1.8rem;
+      transition: all 0.2s;
+    }
+
+    /* left side inputs */
+    .inputs-panel {
+      padding: 1.8rem;
+    }
+
+    .badge-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(245, 185, 66, 0.15);
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      border-radius: 100px;
+      padding: 0.4rem 1.2rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #FFDF9C;
+      letter-spacing: 0.3px;
+      backdrop-filter: blur(4px);
+      margin-bottom: 1.2rem;
+    }
+
+    .badge-gold i {
+      font-size: 0.9rem;
+      color: #F5B942;
+    }
+
+    .final-price {
+      font-size: clamp(2rem, 7vw, 3.8rem);
+      font-weight: 800;
+      background: linear-gradient(115deg, #FFF5E0, #F5B942, #FDAA44);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      line-height: 1.2;
+      margin: 0.75rem 0 0.5rem 0;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      letter-spacing: -0.5px;
+    }
+
+    .price-meta {
+      color: #9eb0cd;
+      font-size: 0.85rem;
+      border-right: 2px solid #F5B942;
+      padding-right: 0.75rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .summary-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      margin: 1.5rem 0 1rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 1.2rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid rgba(255, 215, 120, 0.1);
+      transition: all 0.2s;
+    }
+
+    .summary-row:hover {
+      background: rgba(245, 185, 66, 0.07);
+      border-color: rgba(245, 185, 66, 0.3);
+    }
+
+    .row-label {
+      font-weight: 500;
+      color: #cbd9f0;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row-label i {
+      color: #F5B942;
+      width: 1.3rem;
+      font-size: 0.9rem;
+    }
+
+    .row-value {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.2px;
+      background: linear-gradient(135deg, #FEF7E0, #FDE0A5);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .grandtotal-row .row-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #FFE6A3, #F97316);
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+
+    /* input fields grid */
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .input-field {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1.5rem;
+      padding: 0.8rem 1rem;
+      transition: all 0.25s;
+    }
+
+    .input-field:focus-within {
+      border-color: #F5B942;
+      box-shadow: 0 0 0 2px rgba(245, 185, 66, 0.3);
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .input-field label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #c0cbdf;
+      margin-bottom: 8px;
+    }
+
+    .input-field label i {
+      color: #F5B942;
+      font-size: 0.85rem;
+    }
+
+    .input-field input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #F9F3E2;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 4px 0;
+      font-family: 'Inter', monospace;
+    }
+
+    .input-field input::placeholder {
+      color: #5f6e8c;
+      font-weight: 400;
+      font-size: 0.8rem;
+    }
+
+    /* button group */
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 1.8rem 0 0.8rem;
+    }
+
+    button {
+      border: none;
+      padding: 0.85rem 1.2rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(105deg, #F5B942, #F97316);
+      color: #0b1120;
+      box-shadow: 0 6px 14px rgba(249, 115, 22, 0.3);
+      border: none;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 20px rgba(249, 115, 22, 0.4);
+      background: linear-gradient(105deg, #FDC55E, #FF8C3A);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(245, 185, 66, 0.4);
+      color: #e2edff;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(245, 185, 66, 0.2);
+      border-color: #F5B942;
+      transform: translateY(-1px);
+    }
+
+    .error-msg {
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      color: #FDBA74;
+      background: rgba(220, 70, 50, 0.12);
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+    }
+
+    /* simple white text for conversion hint */
+    .conversion-hint {
+      color: white;
+      background: none;
+      text-align: center;
+      margin-top: 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 400;
+    }
+
+    /* responsive */
+    @media (max-width: 780px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .result-panel {
+        border-left: none;
+        border-bottom: 1px solid rgba(245, 185, 66, 0.2);
+        order: 1;
+      }
+      .inputs-panel {
+        order: 2;
+      }
+      .inputs-grid {
+        grid-template-columns: 1fr;
+      }
+      .wrap {
+        padding: 0.5rem;
+      }
+      body {
+        padding: 0.8rem;
+      }
+    }
+
+    /* remove number spinner */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      opacity: 0.4;
+    }
+
+    .fa, .fas, .far {
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <div class="hero">
+    <h1><i class="fas fa-coins" style="font-size: 0.9em;"></i> زرگر شریف <i class="fas fa-ring"></i></h1>
+    <p>محاسبه آنی قیمت فروش طلا با کارمزد و مالیات</p>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <!-- سمت راست (نتیجه) -->
+      <div class="result-panel">
+        <div class="badge-gold">
+          <i class="fas fa-calculator"></i> <span>برآورد فروش</span>
+        </div>
+        <div class="final-price" id="finalPrice">۰ تومان</div>
+        <div class="price-meta" id="detailText">اعداد را وارد کرده و محاسبه کنید</div>
+
+        <div class="summary-stats">
+          <div class="summary-row">
+            <div class="row-label"><i class="fas fa-weight-hanging"></i> قیمت پایه</div>
+            <div class="row-value" id="basePrice">۰ تومان</div>
+          </div>
+          <div class="summary-row">
+            <div class="row-label"><i class="fas fa-percent"></i> کارمزد</div>
+            <div class="row-value" id="feePrice">۰ تومان</div>
+          </div>
+          <div class="summary-row">
+            <div class="row-label"><i class="fas fa-file-invoice-dollar"></i> مالیات</div>
+            <div class="row-value" id="taxPrice">۰ تومان</div>
+          </div>
+          <div class="summary-row grandtotal-row">
+            <div class="row-label"><i class="fas fa-circle-dollar"></i> <strong>قیمت نهایی</strong></div>
+            <div class="row-value" id="grandTotal">۰ تومان</div>
+          </div>
+        </div>
+        <!-- هیچ متن اضافه‌ای در پایین بخش نتیجه وجود ندارد -->
+      </div>
+
+      <!-- سمت چپ: ورودی‌ها -->
+      <div class="inputs-panel">
+        <div class="inputs-grid">
+          <div class="input-field">
+            <label><i class="fas fa-tag"></i> قیمت هر گرم (تومان)</label>
+            <input type="number" id="pricePerGram" placeholder="مثال: ۲۰,۰۰۰,۰۰۰" step="any" />
+          </div>
+          <div class="input-field">
+            <label><i class="fas fa-weight-scale"></i> مقدار گرم</label>
+            <input type="number" id="grams" placeholder="مثال: ۵" step="any" />
+          </div>
+          <div class="input-field">
+            <label><i class="fas fa-microscope"></i> مقدار سوت</label>
+            <input type="number" id="soot" placeholder="مثال: ۲۰۰" step="any" />
+          </div>
+          <div class="input-field">
+            <label><i class="fas fa-hand-holding-usd"></i> درصد کارمزد (%)</label>
+            <input type="number" id="fee" placeholder="مثال: ۳" step="any" />
+          </div>
+          <div class="input-field">
+            <label><i class="fas fa-landmark"></i> درصد مالیات (%)</label>
+            <input type="number" id="tax" placeholder="مثال: ۹" step="any" />
+          </div>
+        </div>
+
+        <div class="action-group">
+          <button class="btn-primary" id="calcBtn"><i class="fas fa-gem"></i> محاسبه قیمت نهایی</button>
+          <button class="btn-secondary" id="resetBtn"><i class="fas fa-eraser"></i> پاک کردن</button>
+          <!-- دکمه مثال (مربوط به ۲۰ میلیون تومان) حذف شد -->
+        </div>
+        <div id="errorBox" class="error-msg"></div>
+        <!-- متن راهنما: فقط ۱۰۰۰ سوت = ۱ گرم با رنگ سفید -->
+        <div class="conversion-hint">(۱۰۰۰ سوت = ۱ گرم)</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // DOM elements
+  const $ = id => document.getElementById(id);
+  const pricePerGramInput = $('pricePerGram');
+  const gramsInput = $('grams');
+  const sootInput = $('soot');
+  const feeInput = $('fee');
+  const taxInput = $('tax');
+  const calcBtn = $('calcBtn');
+  const resetBtn = $('resetBtn');
+  const errorBox = $('errorBox');
+
+  // number formatting (persian local)
+  const fmtMoney = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2, minimumFractionDigits: 0 });
+
+  function toNum(value) {
+    if (value === undefined || value === null) return 0;
+    let cleaned = String(value).replace(/,/g, '').trim();
+    if (cleaned === '') return 0;
+    let num = Number(cleaned);
+    return isNaN(num) ? 0 : num;
+  }
+
+  function setTextElem(id, value) {
+    const elem = $(id);
+    if (elem) elem.textContent = value;
+  }
+
+  function calculate() {
+    // get values
+    const pricePerGram = toNum(pricePerGramInput.value);
+    const grams = toNum(gramsInput.value);
+    const soot = toNum(sootInput.value);
+    const feePercent = toNum(feeInput.value);
+    const taxPercent = toNum(taxInput.value);
+
+    // validation -> فقط اعداد نامنفی
+    if (isNaN(pricePerGram) || isNaN(grams) || isNaN(soot) || isNaN(feePercent) || isNaN(taxPercent) ||
+        pricePerGram < 0 || grams < 0 || soot < 0 || feePercent < 0 || taxPercent < 0) {
+      errorBox.innerHTML = '<i class="fas fa-triangle-exclamation"></i> لطفاً مقادیر عددی معتبر (بزرگ‌تر یا مساوی صفر) وارد کنید.';
+      return;
+    }
+
+    errorBox.innerHTML = '';
+
+    const totalGrams = grams + (soot / 1000);
+    const basePrice = pricePerGram * totalGrams;
+    const feePrice = basePrice * (feePercent / 100);
+    const subTotalWithFee = basePrice + feePrice;
+    const taxPrice = subTotalWithFee * (taxPercent / 100);
+    const grandTotal = subTotalWithFee + taxPrice;
+
+    // نمایش با فرمت تومان
+    setTextElem('finalPrice', fmtMoney.format(grandTotal) + ' تومان');
+    setTextElem('basePrice', fmtMoney.format(basePrice) + ' تومان');
+    setTextElem('feePrice', fmtMoney.format(feePrice) + ' تومان');
+    setTextElem('taxPrice', fmtMoney.format(taxPrice) + ' تومان');
+    setTextElem('grandTotal', fmtMoney.format(grandTotal) + ' تومان');
+
+    // نمایش جزئیات خلاصه در متا
+    const detailString = `${fmtMoney.format(pricePerGram)} تومان × ${fmtMoney.format(totalGrams)} گرم = ${fmtMoney.format(basePrice)} تومان  |  کارمزد ${fmtMoney.format(feePercent)}٪  |  مالیات ${fmtMoney.format(taxPercent)}٪`;
+    const detailElem = $('detailText');
+    if (detailElem) detailElem.textContent = detailString;
+  }
+
+  function resetAll() {
+    pricePerGramInput.value = '';
+    gramsInput.value = '';
+    sootInput.value = '';
+    feeInput.value = '';
+    taxInput.value = '';
+    // reset display fields
+    setTextElem('finalPrice', '۰ تومان');
+    setTextElem('detailText', 'اعداد را وارد کرده و محاسبه کنید');
+    setTextElem('basePrice', '۰ تومان');
+    setTextElem('feePrice', '۰ تومان');
+    setTextElem('taxPrice', '۰ تومان');
+    setTextElem('grandTotal', '۰ تومان');
+    errorBox.innerHTML = '';
+    pricePerGramInput.focus();
+  }
+
+  // رویدادها
+  calcBtn.addEventListener('click', calculate);
+  resetBtn.addEventListener('click', resetAll);
+
+  // کلید Enter در هر فیلد
+  const allInputs = [pricePerGramInput, gramsInput, sootInput, feeInput, taxInput];
+  allInputs.forEach(input => {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        calculate();
+      }
+    });
+  });
+
+  // فوکوس اولیه
+  pricePerGramInput.focus();
+</script>
+</body>
+</html>
